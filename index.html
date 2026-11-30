@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URUZ: Misión Hídrica Espacial — Ingeniería Sostenible</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Contenedor principal de la consola retro -->
+  <main class="arcade-wrapper">
+    <!-- Cabecera de marca URUZ -->
+    <header class="brand-header">
+      <div class="brand-badge">
+        <span class="leaf-dot" aria-hidden="true"></span>
+        <span>URUZ INGENIERÍA SOSTENIBLE</span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-audio" class="retro-btn small" type="button" title="Activar o silenciar música y efectos">
+          🔊 AUDIO: ON
+        </button>
+        <button id="btn-pause" class="retro-btn small" type="button" title="Pausar partida (P)">
+          ⏸ PAUSA
+        </button>
+      </div>
+    </header>
+
+    <!-- Marco del Canvas y HUD permanente -->
+    <section class="screen-bezel" aria-label="Área de juego URUZ">
+      <!-- HUD Permanente sobre el juego -->
+      <div id="hud" class="hud-bar">
+        <div class="hud-group">
+          <span class="hud-label">VIDAS</span>
+          <div id="hud-lives" class="hud-lives" aria-label="Vidas restantes">❤️❤️❤️</div>
+        </div>
+
+        <div class="hud-group hud-energy-group">
+          <span class="hud-label">ENERGÍA DE AGUA</span>
+          <div class="energy-bar-outer" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <div id="hud-energy-fill" class="energy-bar-fill"></div>
+            <span id="hud-energy-text" class="energy-bar-text">100%</span>
+          </div>
+        </div>
+
+        <div class="hud-group">
+          <span class="hud-label">PUNTOS</span>
+          <span id="hud-score" class="hud-value">000000</span>
+        </div>
+
+        <div class="hud-group hud-level-group">
+          <span class="hud-label">SECTOR ACTUAL</span>
+          <span id="hud-level" class="hud-value level-name">NV 1: PLANTA TERRESTRE</span>
+        </div>
+      </div>
+
+      <!-- Canvas Principal (Resolución interna 960x540 estilo 16-bit panorámico) -->
+      <div class="canvas-stage">
+        <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+        <!-- Pantalla de Inicio -->
+        <div id="overlay-start" class="game-overlay active">
+          <div class="overlay-card">
+            <p class="pixel-tag">MISIÓN DE RESTAURACIÓN HÍDRICA</p>
+            <h1 class="game-title">URUZ<br /><span>GUARDIÁN DEL AGUA</span></h1>
+            <p class="story-copy">
+              Lluvias de meteoritos y cometas hostiles han dañado las plantas de tratamiento de la red interplanetaria.
+              Controla a <strong>URUZ</strong>, recarga tu pistola de agua espacial, repara los sistemas hídricos y purifica la galaxia.
+            </p>
+            <div class="controls-grid">
+              <div><kbd>←</kbd> <kbd>→</kbd> Mover</div>
+              <div><kbd>↑</kbd> / <kbd>ESPACIO</kbd> Saltar</div>
+              <div><kbd>CLIC IZQ.</kbd> Pistola de Agua</div>
+              <div><kbd>P</kbd> Pausar</div>
+            </div>
+            <button id="btn-start" class="retro-btn primary" type="button">▶ INICIAR MISIÓN</button>
+          </div>
+        </div>
+
+        <!-- Pantalla de Nivel Completado -->
+        <div id="overlay-level-clear" class="game-overlay">
+          <div class="overlay-card">
+            <p class="pixel-tag success">SISTEMA HÍDRICO RESTAURADO</p>
+            <h2 id="clear-title">¡SECTOR COMPLETADO!</h2>
+            <p id="clear-subtitle" class="story-copy"></p>
+            <p class="final-score-line">PUNTUACIÓN ACUMULADA: <span id="clear-score">0</span></p>
+            <button id="btn-next-level" class="retro-btn primary" type="button">SIGUIENTE PLANETA ▶</button>
+          </div>
+        </div>
+
+        <!-- Pantalla de Pausa -->
+        <div id="overlay-pause" class="game-overlay">
+          <div class="overlay-card compact">
+            <h2>JUEGO EN PAUSA</h2>
+            <p class="story-copy">Tómate un respiro. Los depósitos de agua esperan.</p>
+            <div class="overlay-btn-row">
+              <button id="btn-resume" class="retro-btn primary" type="button">▶ CONTINUAR</button>
+              <button id="btn-restart-pause" class="retro-btn" type="button">↺ REINICIAR</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pantalla de Game Over -->
+        <div id="overlay-gameover" class="game-overlay">
+          <div class="overlay-card danger">
+            <p class="pixel-tag danger">SISTEMA CRÍTICO</p>
+            <h2>GAME OVER</h2>
+            <p class="story-copy">
+              URUZ se ha quedado sin reservas vitales. La contaminación espacial sigue avanzando.
+            </p>
+            <p class="final-score-line">PUNTUACIÓN FINAL: <span id="gameover-score">0</span></p>
+            <button id="btn-restart" class="retro-btn primary" type="button">↺ REINICIAR PARTIDA</button>
+          </div>
+        </div>
+
+        <!-- Pantalla de Victoria Final -->
+        <div id="overlay-victory" class="game-overlay">
+          <div class="overlay-card victory">
+            <p class="pixel-tag success">¡MISIÓN CUMPLIDA!</p>
+            <h2>GALAXIA PURIFICADA</h2>
+            <p class="story-copy">
+              Has derrotado al Asteroide Contaminado y restaurado las 4 plantas de tratamiento de
+              <strong>URUZ Ingeniería Sostenible</strong>. ¡El agua vuelve a fluir limpia por el cosmos!
+            </p>
+            <p class="final-score-line">PUNTUACIÓN TOTAL: <span id="victory-score">0</span></p>
+            <button id="btn-play-again" class="retro-btn primary" type="button">↺ JUGAR DE NUEVO</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leyenda inferior de controles y objetos -->
+    <footer class="arcade-footer">
+      <span>🔧 Llave (+150)</span>
+      <span>⛑️ Casco (+200)</span>
+      <span>💧 Bomba de Agua (+250 / +Energía)</span>
+      <span>🔋 Módulo Energía (+150 / +Energía)</span>
+      <span>🌿 Moneda Eco (+100)</span>
+    </footer>
+  </main>
+
+  <script src="js/game.js"></script>
+</body>
+</html>
